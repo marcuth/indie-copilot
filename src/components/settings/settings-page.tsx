@@ -127,7 +127,7 @@ export function SettingsPage() {
                             <div className="space-y-2">
                                 <h3 className="font-semibold text-sm">Sobre</h3>
                                 <div className="rounded-lg bg-muted p-4 font-mono text-xs space-y-1">
-                                    <p>Indie Copilot v0.1.0</p>
+                                    <p>Indie Copilot v0.2.0</p>
                                     <p className="text-muted-foreground">
                                         Tauri v2 + React 19 + TypeScript
                                     </p>
