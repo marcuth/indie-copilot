@@ -28,6 +28,11 @@ export function dbBatch(statements: SqlStatement[]): Promise<void> {
     return invoke<void>("db_batch", { statements })
 }
 
+/** Só muda quando outra conexão grava no banco; as escritas do app não contam. */
+export function dbDataVersion(): Promise<number> {
+    return invoke<number>("db_data_version")
+}
+
 function columnsOf(row: Record<string, SqlValue>): string[] {
     return Object.keys(row)
 }

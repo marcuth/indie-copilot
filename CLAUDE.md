@@ -14,13 +14,16 @@ npm run lint             # eslint .        (npm run lint:fix to autofix)
 npm run format           # prettier --write .
 npm run ci               # lint + prettier --check
 
+npm run mcp:build         # MCP server → mcp/dist/indie-copilot-mcp.mjs
+npm run mcp:typecheck && npm run mcp:test
+
 cd src-tauri && cargo test                                   # all Rust tests
 cd src-tauri && cargo test --lib db::tests::batch_commits_all_statements   # one test
 cd src-tauri && cargo clippy -- -D warnings                  # CI runs this
 cd src-tauri && cargo fmt
 ```
 
-- There is no frontend test framework. Rust tests live next to the code (`src-tauri/src/db.rs`, `files.rs`) and the project aims for full coverage of the Rust backend.
+- There is no frontend test framework (only `mcp/` has TypeScript tests, with `node:test`). Rust tests live next to the code (`src-tauri/src/db.rs`, `files.rs`) and the project aims for full coverage of the Rust backend.
 - `npm run dev` alone (plain browser) cannot work: the app needs Tauri's `invoke` to open the database and will show the "Não foi possível abrir o banco de dados" screen. Always use `npm run tauri dev`.
 - CI (`.github/workflows/ci.yml`) runs `lint:fix`, `format` and `cargo fmt` and pushes a `chore: auto format and lint fix [skip ci]` commit to the branch, so the remote is often one commit ahead. `git pull --rebase` before pushing.
 
@@ -38,9 +41,10 @@ cd src-tauri && cargo fmt
 
 ### Data layer: SQLite behind a synchronous in-memory cache
 
-- **Rust** (`src-tauri/src/db.rs`, `lib.rs`): a single `rusqlite` connection (bundled SQLite, WAL, `foreign_keys=ON`) in the app data dir (`indie-copilot.db`). The schema is the `SCHEMA` constant (`CREATE TABLE IF NOT EXISTS` plus `PRAGMA user_version`); there is no migration framework, so adding a column to an existing table needs an explicit `ALTER TABLE` step in `db::init`. Tauri commands: `db_select`, `db_execute`, `db_batch` (one transaction, all-or-nothing) and `save_text_file`.
+- **Rust** (`src-tauri/src/db.rs`, `lib.rs`): a single `rusqlite` connection (bundled SQLite, WAL, `foreign_keys=ON`) in the app data dir (`indie-copilot.db`). The schema is the `SCHEMA` constant (`CREATE TABLE IF NOT EXISTS` plus `PRAGMA user_version`); there is no migration framework, so adding a column to an existing table needs an explicit `ALTER TABLE` step in `db::init`. Tauri commands: `db_select`, `db_execute`, `db_batch` (one transaction, all-or-nothing), `db_data_version` and `save_text_file`.
 - **Frontend** (`src/lib/db/database-client.ts`, `sqlite.ts`): the whole database is loaded into an in-memory cache by `initDatabase()`, which `src/main.tsx` awaits before rendering anything. The exported API (`getProjects`, `createNote`, ...) stays **synchronous**; every write updates the cache and is persisted through an ordered promise queue (`persist`, `flushDatabase`). Getters return clones, so callers can mutate results freely. Use upsert (`ON CONFLICT DO UPDATE`), never `INSERT OR REPLACE`: replacing a project row would cascade-delete its sessions, messages and notes.
-- Row <-> object mapping (`projectToRow`/`rowToProject`, ...) lives in `database-client.ts`. Categories are not stored: `DEFAULT_CATEGORIES` / `DEFAULT_NOTE_CATEGORIES` are resolved from `categoryId` at read time.
+- Row <-> object mapping (`projectToRow`/`rowToProject`, ...) lives in `rows.ts`, which must stay free of Tauri imports because the MCP server uses it too. Categories are not stored: `DEFAULT_CATEGORIES` / `DEFAULT_NOTE_CATEGORIES` are resolved from `categoryId` at read time.
+- **External writes**: the MCP server writes to the same file while the app runs. `external-changes.ts` polls `PRAGMA data_version` (only moves on other connections' commits), calls `reloadDatabase()` and notifies listeners; without that, the app's whole-row upserts from a stale cache would undo those writes. UI that copies cached data into local state must follow it without discarding what the user is editing (see `SectionPage` and `OverviewPage`).
 - **Legacy migration**: data used to live in `localStorage` (`indie-copilot:*` keys). On first launch per origin, `migrateFromLocalStorage` copies it into SQLite in one `INSERT OR IGNORE` transaction, sets `indie-copilot:sqlite-migrated-at`, and never deletes the localStorage data. `tauri dev` (origin `http://localhost:1420`) and the built app (`tauri.localhost`) have different localStorage, but share the same SQLite file.
 - **Backup/restore** (`src/schemas/backup.ts`, `backup-file.ts`, `components/settings/backup-settings.tsx`): versioned JSON mirroring the tables, validated with Zod; also accepts the legacy `indie-copilot:*` backup format. Restore replaces everything in a single transaction. Saving uses the native "Save as" dialog (`tauri-plugin-dialog`) plus `save_text_file`.
 
@@ -49,6 +53,10 @@ cd src-tauri && cargo fmt
 A project's planning content is stored as **JSON strings in columns of the `projects` table** (`problemSolution`, `targetAudience`, `competition`, `swot`, `businessModel`, `financials`, `risks`, `userAcquisition`, `marketing`, `roadmap`, `team`, `infrastructure`). Each page under `src/components/project/<section>/` renders through `SectionPage` (`section-page.tsx`), which owns the edit/save state and receives the section's `fieldKey`; the page parses/serializes its own JSON and validates with the Zod schemas in `src/schemas/planning.ts` (types in `src/types/index.ts`).
 
 `src/lib/planning.ts` is the single source for planning categories (sidebar grouping) and the progress calculation (`isPlanningSectionFilled` ignores values the UI fills automatically, such as `currencyCode`). Adding a section touches: the `Project` type and `PLANNING_COLUMNS` mapping + `projects` schema column, `src/lib/planning.ts`, the route in `App.tsx`, `planning-pages.tsx`, the Copilot prompt (`lib/ai/prompt-builder.ts`), and `ReferencePageKey` in `src/lib/references.ts`.
+
+### MCP server (`mcp/`)
+
+A stdio server (official TypeScript SDK v2 + `node:sqlite`, Node 22.13+), bundled by `mcp/build.mjs` into a single `.mjs`. It reuses `rows.ts`, `lib/planning.ts` and the Zod schemas, so a new section or column reaches it through those files (add the section schema to `mcp/src/sections.ts`). It never creates or migrates the database: bump its `SCHEMA_VERSION` together with `db.rs` (a test enforces it). Write only the changed columns, inside `transaction()` when reading first. Never expose providers (API keys), chat, settings or logos. Every tool needs `readOnly` or `writes` annotations; stdout carries the protocol, so log to stderr. Tests build the schema from the SQL in `db.rs`.
 
 ### Copilot chat
 

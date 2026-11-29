@@ -19,7 +19,7 @@ jobs:
             - name: Setup Node
               uses: actions/setup-node@v4
               with:
-                  node-version: 20
+                  node-version: 24
                   cache: "npm"
 
             - name: Install dependencies
@@ -58,6 +58,12 @@ jobs:
 
             - name: Frontend Build Check
               run: npm run build
+
+            - name: MCP Server (types, tests and bundle)
+              run: |
+                  npm run mcp:typecheck
+                  npm run mcp:test
+                  npm run mcp:build
 
             - name: Backend Tests
               run: cd src-tauri && cargo test

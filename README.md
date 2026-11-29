@@ -84,6 +84,43 @@ Você pode cadastrar vários provedores e alternar entre eles quando quiser.
 
 ![Provedores de IA](./docs/screenshots/settings-providers.png)
 
+### 🔗 Conectar agentes de IA (MCP)
+
+O **servidor MCP** permite que assistentes como Claude Code, Claude Desktop e Cursor trabalhem no seu planejamento: ler os projetos, preencher e revisar seções e cuidar das notas. Com o app aberto, as mudanças aparecem em cerca de um segundo.
+
+**Precisa de:** [Node.js](https://nodejs.org/) 22.13 ou mais novo.
+
+1. Baixe o `indie-copilot-mcp.mjs` na página de [Releases](https://github.com/marcuth/indie-copilot/releases) (ou gere com `npm install && npm run mcp:build`; o arquivo fica em `mcp/dist/`).
+2. Abra o app ao menos uma vez, para o banco de dados ser criado.
+3. Registre o servidor no seu cliente. No Claude Code:
+
+```bash
+claude mcp add --scope user indie-copilot -- node /caminho/para/indie-copilot-mcp.mjs
+```
+
+Em clientes configurados por JSON (Claude Desktop, Cursor):
+
+```json
+{
+    "mcpServers": {
+        "indie-copilot": {
+            "command": "node",
+            "args": ["C:\\caminho\\para\\indie-copilot-mcp.mjs"]
+        }
+    }
+}
+```
+
+| Para      | Ferramentas                                                              |
+| --------- | ------------------------------------------------------------------------ |
+| Consultar | `list_projects`, `get_project`, `get_planning_schema`, `list_categories` |
+| Planejar  | `create_project`, `update_project`, `update_planning_section`            |
+| Notas     | `list_notes`, `create_note`, `update_note`, `delete_note`                |
+
+Suas chaves de API, as conversas do chat, as configurações e os logos **não** são acessíveis pelo MCP, e projetos só podem ser excluídos no app. O que o assistente lê (projetos e notas) vai para o modelo que ele usa.
+
+Se você estiver editando uma seção no app enquanto o assistente grava nela, ao salvar vale a sua versão. Se o seu banco fica em outro lugar, defina a variável `INDIE_COPILOT_DB_PATH` na configuração do servidor.
+
 ### 🔒 Seus dados, no seu computador
 
 Tudo fica salvo em um banco de dados local. Não existe conta, login ou servidor do Indie Copilot. Você também pode fazer **backup** e **restaurar** tudo em um arquivo, escolhendo onde salvá-lo.
@@ -132,7 +169,7 @@ Clique para criar um projeto, dê um nome e comece pela seção **Problema & Sol
 ## ❓ Perguntas frequentes
 
 **Meus dados são enviados para algum lugar?**
-Seu planejamento fica só no seu computador. Quando você conversa com o Copilot, o conteúdo do projeto e a sua mensagem são enviados ao provedor de IA que você configurou, e a política de privacidade dele passa a valer. Para que nada saia do seu computador, use um modelo local (Ollama, LM Studio).
+Seu planejamento fica só no seu computador. Se você conectar um assistente pelo MCP, o que ele ler vai para o modelo dele. Quando você conversa com o Copilot, o conteúdo do projeto e a sua mensagem são enviados ao provedor de IA que você configurou, e a política de privacidade dele passa a valer. Para que nada saia do seu computador, use um modelo local (Ollama, LM Studio).
 
 **Preciso pagar alguma coisa?**
 O Indie Copilot é gratuito e open source. Provedores de IA na nuvem podem cobrar pelo uso da API; modelos locais são gratuitos.
@@ -170,6 +207,7 @@ Mais detalhes de arquitetura e convenções em [`CLAUDE.md`](./CLAUDE.md).
 ```bash
 npm run ci                    # lint + checagem de formatação
 cd src-tauri && cargo test    # testes do backend
+npm run mcp:test              # testes do servidor MCP
 ```
 
 ## 📄 Licença
