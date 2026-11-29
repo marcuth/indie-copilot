@@ -88,6 +88,8 @@ Você pode cadastrar vários provedores e alternar entre eles quando quiser.
 
 O **servidor MCP** permite que assistentes como Claude Code, Claude Desktop e Cursor trabalhem no seu planejamento: ler os projetos, preencher e revisar seções e cuidar das notas. Com o app aberto, as mudanças aparecem em cerca de um segundo.
 
+O passo a passo, com os comandos prontos para copiar, também está no app em **Configurações > MCP**.
+
 **Precisa de:** [Node.js](https://nodejs.org/) 22.13 ou mais novo.
 
 1. Baixe o `indie-copilot-mcp.mjs` na página de [Releases](https://github.com/marcuth/indie-copilot/releases) (ou gere com `npm install && npm run mcp:build`; o arquivo fica em `mcp/dist/`).
