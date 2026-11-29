@@ -1,4 +1,21 @@
 import {
+    DEFAULT_CATEGORIES,
+    DEFAULT_NOTE_CATEGORIES,
+    messageToRow,
+    noteToRow,
+    projectToRow,
+    providerToRow,
+    requiredText,
+    resolveCategory,
+    resolveNoteCategory,
+    rowToMessage,
+    rowToNote,
+    rowToProject,
+    rowToProvider,
+    rowToSession,
+    sessionToRow,
+} from "./rows"
+import {
     BACKUP_FORMAT,
     BACKUP_VERSION,
     countBackup,
@@ -22,9 +39,7 @@ import {
     dbSelect,
     insertIgnoreStatement,
     upsertStatement,
-    type SqlRow,
     type SqlStatement,
-    type SqlValue,
 } from "./sqlite"
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -39,18 +54,6 @@ function generateId(): string {
 
 function clone<T>(value: T): T {
     return structuredClone(value)
-}
-
-function text(value: unknown): string | undefined {
-    return typeof value === "string" ? value : undefined
-}
-
-function requiredText(value: unknown): string {
-    return typeof value === "string" ? value : ""
-}
-
-function optional(value: string | undefined): string | null {
-    return value ?? null
 }
 
 // ─── Cache em memória ─────────────────────────────────────────────────────────
@@ -92,164 +95,6 @@ function persist(statements: SqlStatement[]): void {
 /** Aguarda todas as gravações pendentes terminarem. */
 export function flushDatabase(): Promise<void> {
     return writeQueue
-}
-
-// ─── Mapeamento linha <-> objeto ──────────────────────────────────────────────
-
-const PLANNING_COLUMNS = [
-    ["problemSolution", "problem_solution"],
-    ["targetAudience", "target_audience"],
-    ["businessModel", "business_model"],
-    ["userAcquisition", "user_acquisition"],
-    ["marketing", "marketing"],
-    ["competition", "competition"],
-    ["team", "team"],
-    ["roadmap", "roadmap"],
-    ["infrastructure", "infrastructure"],
-    ["risks", "risks"],
-    ["swot", "swot"],
-    ["financials", "financials"],
-] as const
-
-function projectToRow(project: Project): Record<string, SqlValue> {
-    const row: Record<string, SqlValue> = {
-        id: project.id,
-        name: project.name,
-        description: optional(project.description),
-        website: optional(project.website),
-        slogan: optional(project.slogan),
-        already_exists: project.alreadyExists ? 1 : 0,
-        logo: optional(project.logo),
-        category_id: optional(project.categoryId),
-        created_at: project.createdAt,
-        updated_at: project.updatedAt,
-    }
-
-    for (const [field, column] of PLANNING_COLUMNS) {
-        row[column] = optional(project[field])
-    }
-
-    return row
-}
-
-function rowToProject(row: SqlRow): Project {
-    const categoryId = text(row.category_id)
-
-    const project: Project = {
-        id: requiredText(row.id),
-        name: requiredText(row.name),
-        description: text(row.description),
-        website: text(row.website),
-        slogan: text(row.slogan),
-        alreadyExists: Number(row.already_exists) === 1,
-        logo: text(row.logo),
-        categoryId,
-        category: resolveCategory(DEFAULT_CATEGORIES, categoryId),
-        createdAt: requiredText(row.created_at),
-        updatedAt: requiredText(row.updated_at),
-    }
-
-    for (const [field, column] of PLANNING_COLUMNS) {
-        project[field] = text(row[column])
-    }
-
-    return project
-}
-
-function providerToRow(provider: AiProvider): Record<string, SqlValue> {
-    return {
-        id: provider.id,
-        name: provider.name,
-        base_url: provider.baseUrl,
-        api_key: optional(provider.apiKey),
-        default_model: provider.defaultModel,
-        is_default: provider.isDefault ? 1 : 0,
-        created_at: provider.createdAt,
-        updated_at: provider.updatedAt,
-    }
-}
-
-function rowToProvider(row: SqlRow): AiProvider {
-    return {
-        id: requiredText(row.id),
-        name: requiredText(row.name),
-        baseUrl: requiredText(row.base_url),
-        apiKey: text(row.api_key),
-        defaultModel: requiredText(row.default_model),
-        isDefault: Number(row.is_default) === 1,
-        createdAt: requiredText(row.created_at),
-        updatedAt: requiredText(row.updated_at),
-    }
-}
-
-function sessionToRow(session: ChatSession): Record<string, SqlValue> {
-    return {
-        id: session.id,
-        project_id: session.projectId,
-        title: session.title,
-        created_at: session.createdAt,
-        updated_at: session.updatedAt,
-    }
-}
-
-function rowToSession(row: SqlRow): ChatSession {
-    return {
-        id: requiredText(row.id),
-        projectId: requiredText(row.project_id),
-        title: requiredText(row.title),
-        createdAt: requiredText(row.created_at),
-        updatedAt: requiredText(row.updated_at),
-        messages: [],
-    }
-}
-
-function messageToRow(message: ChatMessage): Record<string, SqlValue> {
-    return {
-        id: message.id,
-        session_id: message.sessionId,
-        role: message.role,
-        content: message.content,
-        context_used: optional(message.contextUsed),
-        model_used: optional(message.modelUsed),
-        created_at: message.createdAt,
-    }
-}
-
-function rowToMessage(row: SqlRow): ChatMessage {
-    return {
-        id: requiredText(row.id),
-        sessionId: requiredText(row.session_id),
-        role: requiredText(row.role) as ChatMessage["role"],
-        content: requiredText(row.content),
-        contextUsed: text(row.context_used),
-        modelUsed: text(row.model_used),
-        createdAt: requiredText(row.created_at),
-    }
-}
-
-function noteToRow(note: ProjectNote): Record<string, SqlValue> {
-    return {
-        id: note.id,
-        project_id: note.projectId,
-        content: note.content,
-        category_id: optional(note.categoryId),
-        created_at: note.createdAt,
-        updated_at: note.updatedAt,
-    }
-}
-
-function rowToNote(row: SqlRow): ProjectNote {
-    const categoryId = text(row.category_id)
-
-    return {
-        id: requiredText(row.id),
-        projectId: requiredText(row.project_id),
-        content: requiredText(row.content),
-        categoryId,
-        category: resolveNoteCategory(DEFAULT_NOTE_CATEGORIES, categoryId),
-        createdAt: requiredText(row.created_at),
-        updatedAt: requiredText(row.updated_at),
-    }
 }
 
 // ─── Inicialização e migração do localStorage ────────────────────────────────
@@ -344,7 +189,7 @@ async function migrateFromLocalStorage(): Promise<MigrationReport | null> {
     return { ...countBackup(data), skipped }
 }
 
-async function loadCache(): Promise<void> {
+async function readDatabase(): Promise<Cache> {
     const [settings, providers, projects, sessions, messages, notes] =
         await Promise.all([
             dbSelect("SELECT value FROM settings WHERE key = ?1", [
@@ -357,14 +202,35 @@ async function loadCache(): Promise<void> {
             dbSelect("SELECT * FROM project_notes ORDER BY created_at"),
         ])
 
-    cache.settings = settings[0]
-        ? (JSON.parse(requiredText(settings[0].value)) as AppSettings)
-        : null
-    cache.providers = providers.map(rowToProvider)
-    cache.projects = projects.map(rowToProject)
-    cache.sessions = sessions.map(rowToSession)
-    cache.messages = messages.map(rowToMessage)
-    cache.notes = notes.map(rowToNote)
+    return {
+        settings: settings[0]
+            ? (JSON.parse(requiredText(settings[0].value)) as AppSettings)
+            : null,
+        providers: providers.map(rowToProvider),
+        projects: projects.map(rowToProject),
+        sessions: sessions.map(rowToSession),
+        messages: messages.map(rowToMessage),
+        notes: notes.map(rowToNote),
+    }
+}
+
+async function loadCache(): Promise<void> {
+    Object.assign(cache, await readDatabase())
+}
+
+/**
+ * Recarrega o cache depois que outro processo (o servidor MCP) gravou no banco.
+ * Se o app gravar durante a leitura, o resultado já nasce velho e é relido.
+ */
+export async function reloadDatabase(): Promise<void> {
+    let queue: Promise<void>
+    let snapshot: Cache
+    do {
+        queue = writeQueue
+        await queue
+        snapshot = await readDatabase()
+    } while (queue !== writeQueue)
+    Object.assign(cache, snapshot)
 }
 
 let initialization: Promise<MigrationReport | null> | null = null
@@ -525,72 +391,11 @@ export function getDefaultProvider(): AiProvider | undefined {
 
 // ─── ProjectCategory ──────────────────────────────────────────────────────────
 
-export const DEFAULT_CATEGORIES: ProjectCategory[] = [
-    { id: "ia", name: "IA", slug: "ia" },
-    { id: "finances", name: "Finanças", slug: "finances" },
-    { id: "productivity", name: "Produtividade", slug: "productivity" },
-    { id: "marketing", name: "Marketing", slug: "marketing" },
-    { id: "developers", name: "Desenvolvedores", slug: "developers" },
-    { id: "security", name: "Segurança", slug: "security" },
-    { id: "data", name: "Dados", slug: "data" },
-    { id: "ecommerce", name: "Ecommerce", slug: "ecommerce" },
-    { id: "sustainability", name: "Sustentabilidade", slug: "sustainability" },
-    { id: "trips", name: "Viagens", slug: "trips" },
-    { id: "relationship", name: "Relacionamento", slug: "relationship" },
-    { id: "family", name: "Família", slug: "family" },
-    { id: "management", name: "Gestão", slug: "management" },
-    { id: "other", name: "Outro", slug: "other" },
-    { id: "education", name: "Educação", slug: "education" },
-    { id: "health", name: "Saúde", slug: "health" },
-    { id: "wellbeing", name: "Bem-estar", slug: "wellbeing" },
-    { id: "hr", name: "RH", slug: "hr" },
-    { id: "sales", name: "Vendas", slug: "sales" },
-    {
-        id: "customer-support",
-        name: "Atendimento ao Cliente",
-        slug: "customer-support",
-    },
-    { id: "automation", name: "Automação", slug: "automation" },
-    { id: "integrations", name: "Integrações", slug: "integrations" },
-    { id: "apis", name: "APIs", slug: "apis" },
-    { id: "no-code", name: "No-code / Low-code", slug: "no-code" },
-    { id: "analytics", name: "Analytics", slug: "analytics" },
-    { id: "monitoring", name: "Monitoramento", slug: "monitoring" },
-    { id: "infrastructure", name: "Infraestrutura", slug: "infrastructure" },
-    { id: "cloud", name: "Cloud", slug: "cloud" },
-    { id: "documentation", name: "Documentação", slug: "documentation" },
-    { id: "communication", name: "Comunicação", slug: "communication" },
-    { id: "social-media", name: "Redes Sociais", slug: "social-media" },
-    { id: "content", name: "Conteúdo", slug: "content" },
-    { id: "seo", name: "SEO", slug: "seo" },
-    { id: "legal", name: "Jurídico", slug: "legal" },
-    { id: "real-estate", name: "Imobiliário", slug: "real-estate" },
-    { id: "logistics", name: "Logística", slug: "logistics" },
-    { id: "events", name: "Eventos", slug: "events" },
-    { id: "subscriptions", name: "Assinaturas", slug: "subscriptions" },
-    { id: "payments", name: "Pagamentos", slug: "payments" },
-    { id: "community", name: "Comunidade", slug: "community" },
-    { id: "gamification", name: "Gamificação", slug: "gamification" },
-    { id: "feedback", name: "Pesquisa e Feedback", slug: "feedback" },
-]
-
 export function getCategories(): ProjectCategory[] {
     return DEFAULT_CATEGORIES
 }
 
 // ─── ProjectNoteCategory ──────────────────────────────────────────────────────
-
-export const DEFAULT_NOTE_CATEGORIES: ProjectNoteCategory[] = [
-    { id: "future-ideas", name: "Ideias Futuras", slug: "future-ideas" },
-    {
-        id: "random-thoughts",
-        name: "Pensamentos Aleatórios",
-        slug: "random-thoughts",
-    },
-    { id: "inspirations", name: "Inspirações", slug: "inspirations" },
-    { id: "references", name: "Referências", slug: "references" },
-    { id: "comments", name: "Comentários", slug: "comments" },
-]
 
 export function getNoteCategories(): ProjectNoteCategory[] {
     return DEFAULT_NOTE_CATEGORIES
@@ -604,14 +409,6 @@ export function getProjects(): Project[] {
 
 export function getProjectById(id: string): Project | undefined {
     return getProjects().find((p) => p.id === id)
-}
-
-function resolveCategory(
-    categories: ProjectCategory[],
-    categoryId?: string,
-): ProjectCategory | undefined {
-    if (!categoryId) return undefined
-    return categories.find((c) => c.id === categoryId || c.slug === categoryId)
 }
 
 export function createProject(
@@ -758,14 +555,6 @@ export function getNotes(projectId?: string): ProjectNote[] {
         ? cache.notes.filter((n) => n.projectId === projectId)
         : cache.notes
     return clone(notes)
-}
-
-function resolveNoteCategory(
-    categories: ProjectNoteCategory[],
-    categoryId?: string,
-): ProjectNoteCategory | undefined {
-    if (!categoryId) return undefined
-    return categories.find((c) => c.id === categoryId || c.slug === categoryId)
 }
 
 export function createNote(

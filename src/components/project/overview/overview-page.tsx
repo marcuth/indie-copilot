@@ -14,10 +14,10 @@ import { getCategories } from "@/lib/db/database-client"
 import { Separator } from "@/components/ui/separator"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Textarea } from "@/components/ui/textarea"
+import { useState, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { useState, useEffect } from "react"
 
 import { PlanningProgressCard } from "./planning-progress-card"
 
@@ -41,8 +41,13 @@ export function OverviewPage() {
         activeProject?.alreadyExists ?? false,
     )
 
+    const loadedProjectId = useRef<string | null>(null)
+
     useEffect(() => {
         if (activeProject) {
+            // uma mudança por fora não pode apagar o que está sendo digitado
+            if (editing && loadedProjectId.current === activeProject.id) return
+            loadedProjectId.current = activeProject.id
             setName(activeProject.name ?? "")
             setSlogan(activeProject.slogan ?? "")
             setDescription(activeProject.description ?? "")
@@ -51,7 +56,7 @@ export function OverviewPage() {
             setCategoryId(activeProject.categoryId ?? "")
             setAlreadyExists(activeProject.alreadyExists ?? false)
         }
-    }, [activeProject])
+    }, [activeProject, editing])
 
     if (!activeProject) {
         return (

@@ -14,6 +14,7 @@ import {
     getProjects,
     updateProject,
 } from "../lib/db/database-client"
+import { onExternalChange } from "../lib/db/external-changes"
 import type { Project } from "../types"
 
 interface ActiveProjectContextValue {
@@ -102,6 +103,8 @@ export function ActiveProjectProvider({ children }: { children: ReactNode }) {
             setActiveProject(getProjectById(activeProjectId) ?? null)
         }
     }, [activeProjectId])
+
+    useEffect(() => onExternalChange(refreshProjects), [refreshProjects])
 
     return (
         <ActiveProjectContext.Provider

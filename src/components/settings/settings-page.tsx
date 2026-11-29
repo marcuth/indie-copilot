@@ -5,12 +5,14 @@ import {
     LuMoon,
     LuSun,
     LuMonitor,
+    LuPlug,
 } from "react-icons/lu"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs"
 import { AiProvidersSettings } from "./ai-providers-settings"
 import { useTheme } from "../../contexts/theme-context"
 import { BackupSettings } from "./backup-settings"
+import { McpSettings } from "./mcp-settings"
 import { Separator } from "../ui/separator"
 
 export function SettingsPage() {
@@ -45,6 +47,10 @@ export function SettingsPage() {
                             <TabsTrigger value="backup">
                                 <LuDownload className="mr-2 h-4 w-4" />
                                 Backup
+                            </TabsTrigger>
+                            <TabsTrigger value="mcp">
+                                <LuPlug className="mr-2 h-4 w-4" />
+                                MCP
                             </TabsTrigger>
                         </TabsList>
 
@@ -127,6 +133,10 @@ export function SettingsPage() {
                             </div>
 
                             <BackupSettings />
+                        </TabsContent>
+
+                        <TabsContent value="mcp" className="space-y-6">
+                            <McpSettings />
                         </TabsContent>
                     </Tabs>
                 </div>

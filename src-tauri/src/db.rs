@@ -151,6 +151,12 @@ pub fn select(
         .map_err(|e| e.to_string())
 }
 
+/// Contador do SQLite que só muda quando outra conexão grava no banco.
+pub fn data_version(conn: &Connection) -> Result<i64, String> {
+    conn.query_row("PRAGMA data_version", [], |row| row.get(0))
+        .map_err(|e| e.to_string())
+}
+
 pub fn execute(conn: &Connection, sql: &str, params: &[Value]) -> Result<usize, String> {
     conn.execute(sql, params_from_iter(params.iter().map(to_sql)))
         .map_err(|e| e.to_string())
@@ -234,6 +240,28 @@ mod tests {
         assert_eq!(rows[0]["value"], json!("b"));
 
         drop(reopened);
+        for suffix in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{}", path.display(), suffix));
+        }
+    }
+
+    #[test]
+    fn data_version_changes_only_with_external_writes() {
+        let path =
+            std::env::temp_dir().join(format!("indie-copilot-version-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let app = open(&path).unwrap();
+        let other = open(&path).unwrap();
+        let insert = "INSERT INTO settings (key, value) VALUES (?1, 'v')";
+        let before = data_version(&app).unwrap();
+
+        execute(&app, insert, &[json!("own")]).unwrap();
+        assert_eq!(data_version(&app).unwrap(), before);
+
+        execute(&other, insert, &[json!("external")]).unwrap();
+        assert_ne!(data_version(&app).unwrap(), before);
+
+        drop((app, other));
         for suffix in ["", "-wal", "-shm"] {
             let _ = std::fs::remove_file(format!("{}{}", path.display(), suffix));
         }

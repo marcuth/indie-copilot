@@ -2,7 +2,7 @@ import { LuBot, LuCheck, LuX, LuPencil, LuSparkles } from "react-icons/lu"
 import { ReferencesTrigger } from "@/components/project/references-sheet"
 import { useActiveProject } from "@/contexts/active-project-context"
 import { CopilotChat } from "@/components/copilot/copilot-chat"
-import { useState, type ReactNode } from "react"
+import { useState, useEffect, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import type { Project } from "@/types"
 
@@ -30,6 +30,12 @@ export function SectionPage({
         const raw = activeProject?.[fieldKey]
         return typeof raw === "string" ? raw : ""
     })
+    const stored = activeProject?.[fieldKey]
+
+    // Acompanha mudanças feitas por fora, sem descartar o que está em edição
+    useEffect(() => {
+        if (!editing) setValue(typeof stored === "string" ? stored : "")
+    }, [stored, editing])
 
     if (!activeProject) {
         return (

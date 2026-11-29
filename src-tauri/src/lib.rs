@@ -19,6 +19,12 @@ fn db_select(
 }
 
 #[tauri::command]
+fn db_data_version(state: State<'_, Database>) -> Result<i64, String> {
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    db::data_version(&conn)
+}
+
+#[tauri::command]
 fn db_execute(
     state: State<'_, Database>,
     sql: String,
@@ -55,6 +61,7 @@ pub fn run() {
             db_select,
             db_execute,
             db_batch,
+            db_data_version,
             save_text_file
         ])
         .run(tauri::generate_context!())

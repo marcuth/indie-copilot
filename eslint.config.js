@@ -6,7 +6,7 @@ import globals from "globals"
 import js from "@eslint/js"
 
 export default tseslint.config(
-    { ignores: ["dist", "src-tauri"] },
+    { ignores: ["dist", "mcp/dist", "src-tauri"] },
     {
         extends: [js.configs.recommended, ...tseslint.configs.recommended],
         files: ["**/*.{ts,tsx}"],
