@@ -5,6 +5,8 @@ import { useNavigate } from "react-router-dom"
 import type { Project } from "@/types"
 import { cn } from "@/lib/utils"
 
+import { ExportPdf } from "./export-pdf"
+
 interface PlanningProgressCardProps {
     project: Project
 }
@@ -85,6 +87,13 @@ export function PlanningProgressCard({ project }: PlanningProgressCardProps) {
                     ),
                 )}
             </div>
+
+            {/* key: o diálogo não sobrevive à troca de projeto */}
+            <ExportPdf
+                key={project.id}
+                project={project}
+                percentage={progress.percentage}
+            />
         </div>
     )
 }

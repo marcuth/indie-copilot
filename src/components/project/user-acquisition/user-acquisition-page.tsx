@@ -1,3 +1,4 @@
+import { VALIDATION_STRATEGIES, ACQUISITION_CHANNELS } from "@/lib/labels"
 import { LuCompass, LuMegaphone, LuCircleCheck } from "react-icons/lu"
 import type { UserAcquisitionFormValues } from "@/schemas/planning"
 import { SectionPage } from "@/components/project/section-page"
@@ -5,38 +6,6 @@ import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 import { Label } from "@/components/ui/label"
 import { useState, useEffect } from "react"
-
-const VALIDATION_STRATEGIES = [
-    { id: "landing-page", label: "Landing Page com Pré-cadastro" },
-    { id: "user-interviews", label: "Entrevistas com Usuários 1-a-1" },
-    { id: "simple-mvp", label: "MVP Simples (No-Code ou Protótipo)" },
-    { id: "prototype", label: "Protótipo Navegável (Figma)" },
-    { id: "cold-email", label: "Cold Email / Prospecção Direta" },
-    { id: "whatsapp-group", label: "Grupo VIP no WhatsApp / Discord" },
-    { id: "online-community", label: "Validação em Comunidades (Reddit/X)" },
-    { id: "social-media", label: "Testes de Demanda em Redes Sociais" },
-    { id: "market-research", label: "Formulários e Pesquisa de Mercado" },
-    { id: "a-b-testing", label: "Testes A/B de Copy e Oferta" },
-]
-
-const ACQUISITION_CHANNELS = [
-    { id: "twitter-x", label: "Twitter / X (Build in Public)" },
-    { id: "linkedin", label: "LinkedIn Orgânico" },
-    { id: "seo", label: "SEO & Tráfego Orgânico" },
-    { id: "content-marketing", label: "Marketing de Conteúdo / Blog" },
-    { id: "communities", label: "Comunidades (Reddit, Indie Hackers)" },
-    { id: "youtube", label: "YouTube / Vídeos" },
-    { id: "cold-outreach", label: "Cold Outreach Ativo" },
-    { id: "email-marketing", label: "Email Marketing / Newsletter" },
-    { id: "google-ads", label: "Google Ads (Search)" },
-    { id: "meta-ads", label: "Meta Ads (Instagram/FB)" },
-    { id: "referrals", label: "Programa de Indicação (Viral Loop)" },
-    { id: "partnerships", label: "Parcerias e Co-marketing" },
-    { id: "influencers", label: "Micro-influenciadores de Nicho" },
-    { id: "events", label: "Meetups & Eventos de Tecnologia" },
-    { id: "podcast", label: "Podcasts & Entrevistas" },
-    { id: "tiktok", label: "TikTok / Shorts" },
-]
 
 const defaultValues: UserAcquisitionFormValues = {
     strategy: "",

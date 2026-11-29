@@ -56,12 +56,17 @@ A visão geral mostra quantas seções você já preencheu, no total e por etapa
 
 ![Progresso do planejamento](./docs/screenshots/progress.png)
 
+### 📄 Exportar o plano em PDF
+
+Com o planejamento em **100%**, a visão geral libera a exportação de um PDF com capa na marca do projeto (logo, nome e cor), sumário clicável e todas as seções. A cor é sugerida a partir da logo e pode ser ajustada na hora de exportar. Notas e conversas ficam de fora. O documento termina com a assinatura do Indie Copilot.
+
 ### 🤖 Conversar com o Copilot
 
 Abra o chat em qualquer página do projeto e pergunte o que quiser: "Quais são os pontos fracos do meu modelo de negócio?", "Sugira 3 canais de aquisição para o meu público", "Revise meu roadmap". O Copilot enxerga todo o seu planejamento, então as respostas são específicas para o seu produto.
 
 - Respostas em tempo real, com formatação (listas, tabelas, código, links).
 - Painel lateral que pode ser **expandido para tela cheia** sem perder a conversa.
+- **Busca na web** opcional, com o [Firecrawl](https://www.firecrawl.dev): o Copilot pesquisa concorrentes, preços e mercado, lê páginas e é orientado a citar as fontes. Configure em **Configurações > Busca na web** com a sua chave de API; para usar uma instância própria (com a API v2), altere a URL base. O botão no campo de mensagem liga e desliga a busca. O modelo precisa ter suporte a ferramentas (_tool calling_).
 
 ![Chat com o Copilot](./docs/screenshots/copilot-chat.png)
 
@@ -171,7 +176,7 @@ Clique para criar um projeto, dê um nome e comece pela seção **Problema & Sol
 ## ❓ Perguntas frequentes
 
 **Meus dados são enviados para algum lugar?**
-Seu planejamento fica só no seu computador. Se você conectar um assistente pelo MCP, o que ele ler vai para o modelo dele. Quando você conversa com o Copilot, o conteúdo do projeto e a sua mensagem são enviados ao provedor de IA que você configurou, e a política de privacidade dele passa a valer. Para que nada saia do seu computador, use um modelo local (Ollama, LM Studio).
+Seu planejamento fica só no seu computador. Se você conectar um assistente pelo MCP, o que ele ler vai para o modelo dele. Quando você conversa com o Copilot, o conteúdo do projeto e a sua mensagem são enviados ao provedor de IA que você configurou, e a política de privacidade dele passa a valer. Com a busca na web ligada, os termos pesquisados e os endereços lidos vão para o Firecrawl (ou para a sua instância), e podem conter detalhes do projeto. Para que nada saia do seu computador, use um modelo local (Ollama, LM Studio) e deixe a busca na web desligada.
 
 **Preciso pagar alguma coisa?**
 O Indie Copilot é gratuito e open source. Provedores de IA na nuvem podem cobrar pelo uso da API; modelos locais são gratuitos.

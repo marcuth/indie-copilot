@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { BILLING_FREQUENCY_VALUES } from "../lib/billing"
+
 // ─── 1. Problem & Solution ───────────────────────────────────────────────────
 
 export const problemSolutionSchema = z.object({
@@ -39,6 +41,9 @@ export const targetAudienceSchema = z.object({
 
 export type TargetAudienceFormValues = z.infer<typeof targetAudienceSchema>
 
+// Sem valor padrão: produtos antigos não ganham uma frequência inventada
+const billingFrequencySchema = z.enum(BILLING_FREQUENCY_VALUES).optional()
+
 // ─── 3. Competition ──────────────────────────────────────────────────────────
 
 export const competitorProductSchema = z.object({
@@ -46,6 +51,7 @@ export const competitorProductSchema = z.object({
     description: z.string().optional(),
     price: z.number().default(0),
     currencyCode: z.string().default("BRL"),
+    billingFrequency: billingFrequencySchema,
     features: z.array(z.string()).default([]),
 })
 
@@ -72,6 +78,7 @@ export const productOrServiceSchema = z.object({
     description: z.string().optional(),
     price: z.number().default(0),
     currencyCode: z.string().default("BRL"),
+    billingFrequency: billingFrequencySchema,
     features: z.array(z.string()).default([]),
     includedInMvp: z.boolean().default(true),
     mvpDescription: z.string().optional(),

@@ -10,6 +10,8 @@ interface SectionPageProps {
     title: string
     description: string
     fieldKey: keyof Project
+    /** Para páginas com grids, que ficam espremidas na largura de leitura */
+    wide?: boolean
     children: (props: {
         value: string
         onChange: (v: string) => void
@@ -21,6 +23,7 @@ export function SectionPage({
     title,
     description,
     fieldKey,
+    wide = false,
     children,
 }: SectionPageProps) {
     const { activeProject, updateActiveProject } = useActiveProject()
@@ -62,8 +65,8 @@ export function SectionPage({
         <>
             <div className="flex h-full flex-col">
                 {/* Header */}
-                <div className="flex items-center justify-between border-b border-border/50 px-8 py-5">
-                    <div>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/50 px-8 py-5">
+                    <div className="min-w-0 flex-1 basis-72">
                         <h1 className="font-heading text-2xl font-bold">
                             {title}
                         </h1>
@@ -122,7 +125,10 @@ export function SectionPage({
 
                 {/* Content */}
                 <div className="flex-1 overflow-y-auto px-8 py-6">
-                    <div className="mx-auto max-w-2xl">
+                    {/* @container: os grids reagem à largura útil, não à da janela */}
+                    <div
+                        className={`@container mx-auto ${wide ? "max-w-5xl" : "max-w-2xl"}`}
+                    >
                         {children({ value, onChange: setValue, editing })}
                     </div>
                 </div>

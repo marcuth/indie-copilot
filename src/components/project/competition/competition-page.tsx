@@ -15,6 +15,12 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import {
+    DEFAULT_BILLING_FREQUENCY,
+    billingSuffix,
+    formatAmount,
+} from "@/lib/billing"
+import { BillingFrequencySelect } from "@/components/project/billing-frequency-select"
 import { SectionPage } from "@/components/project/section-page"
 import type { CompetitionFormValues } from "@/schemas/planning"
 import { TagInput } from "@/components/ui/tag-input"
@@ -38,6 +44,7 @@ export function CompetitionPage() {
             title="Mercado & Concorrência"
             description="Mapeie concorrentes diretos, produtos alternativos, tamanho do mercado e seu diferencial"
             fieldKey="competition"
+            wide
         >
             {({ value, onChange, editing }) => (
                 <CompetitionContent
@@ -153,6 +160,7 @@ function CompetitionContent({
                                   description: "",
                                   price: 0,
                                   currencyCode: "BRL",
+                                  billingFrequency: DEFAULT_BILLING_FREQUENCY,
                                   features: [],
                               },
                           ],
@@ -209,7 +217,7 @@ function CompetitionContent({
 
     if (editing) {
         return (
-            <div className="space-y-6 max-w-4xl">
+            <div className="space-y-6">
                 {/* Concorrentes Diretos */}
                 <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -247,7 +255,7 @@ function CompetitionContent({
                                     className="rounded-lg border border-border/60 bg-card/60 p-4 space-y-3"
                                 >
                                     <div className="flex items-center justify-between gap-3">
-                                        <div className="flex-1 grid gap-3 md:grid-cols-2">
+                                        <div className="flex-1 grid gap-3 @lg:grid-cols-2">
                                             <div className="space-y-1">
                                                 <Label className="text-xs font-semibold">
                                                     Nome do Concorrente
@@ -357,7 +365,7 @@ function CompetitionContent({
                                                     className="rounded-lg border border-border/50 bg-background/50 p-3 space-y-3"
                                                 >
                                                     <div className="flex items-start gap-3">
-                                                        <div className="grid flex-1 gap-3 sm:grid-cols-3">
+                                                        <div className="grid flex-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-4">
                                                             <div className="space-y-1">
                                                                 <Label className="text-xs font-semibold">
                                                                     Nome do
@@ -439,7 +447,7 @@ function CompetitionContent({
                                                                         )
                                                                     }
                                                                 >
-                                                                    <SelectTrigger>
+                                                                    <SelectTrigger className="w-full">
                                                                         <SelectValue placeholder="Moeda" />
                                                                     </SelectTrigger>
                                                                     <SelectContent>
@@ -458,6 +466,22 @@ function CompetitionContent({
                                                                     </SelectContent>
                                                                 </Select>
                                                             </div>
+                                                            <BillingFrequencySelect
+                                                                value={
+                                                                    prod.billingFrequency
+                                                                }
+                                                                onChange={(
+                                                                    billingFrequency,
+                                                                ) =>
+                                                                    updateProduct(
+                                                                        idx,
+                                                                        pIdx,
+                                                                        {
+                                                                            billingFrequency,
+                                                                        },
+                                                                    )
+                                                                }
+                                                            />
                                                         </div>
                                                         <Button
                                                             type="button"
@@ -543,7 +567,7 @@ function CompetitionContent({
                     )}
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-2 pt-2">
+                <div className="grid gap-6 @2xl:grid-cols-2 pt-2">
                     {/* Alternativas Indiretas */}
                     <div className="space-y-2">
                         <Label
@@ -596,7 +620,7 @@ function CompetitionContent({
                     </div>
 
                     {/* Vantagem Competitiva Chave */}
-                    <div className="space-y-2 md:col-span-2">
+                    <div className="space-y-2 @2xl:col-span-2">
                         <Label
                             htmlFor="advantage"
                             className="text-sm font-semibold flex items-center gap-1.5"
@@ -644,7 +668,7 @@ function CompetitionContent({
     }
 
     return (
-        <div className="space-y-6 max-w-5xl">
+        <div className="space-y-6">
             {/* Concorrentes Diretos */}
             {formData.competitors.length > 0 && (
                 <div className="space-y-3">
@@ -652,7 +676,7 @@ function CompetitionContent({
                         <LuTrendingUp className="h-4 w-4 text-primary" />
                         Concorrentes Diretos ({formData.competitors.length})
                     </h3>
-                    <div className="grid gap-4 md:grid-cols-2">
+                    <div className="grid items-start gap-4 @2xl:grid-cols-2">
                         {formData.competitors.map((comp, idx) => (
                             <CompetitorCard key={idx} competitor={comp} />
                         ))}
@@ -660,9 +684,9 @@ function CompetitionContent({
                 </div>
             )}
 
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-6 @2xl:grid-cols-2">
                 {/* Diferencial Chave */}
-                <div className="rounded-xl border border-border/60 bg-card p-6 shadow-xs md:col-span-2">
+                <div className="rounded-xl border border-border/60 bg-card p-6 shadow-xs @2xl:col-span-2">
                     <div className="flex items-center gap-2 mb-3">
                         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
                             <LuShieldCheck className="h-4 w-4" />
@@ -710,19 +734,8 @@ function CompetitionContent({
     )
 }
 
-const CURRENCY_SYMBOLS: Record<string, string> = {
-    BRL: "R$",
-    USD: "$",
-    EUR: "€",
-}
-
 function formatPrice(price: number, currencyCode: string): string {
-    if (!price) return "Não informado"
-    const symbol = CURRENCY_SYMBOLS[currencyCode] ?? currencyCode
-    return `${symbol} ${Number(price).toLocaleString("pt-BR", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    })}`
+    return price ? formatAmount(price, currencyCode) : "Não informado"
 }
 
 function getWebsiteUrl(website: string): string {
@@ -742,13 +755,13 @@ function CompetitorCard({
     const initial = (competitor.name || "?").charAt(0).toUpperCase()
 
     return (
-        <div className="flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card shadow-xs">
+        <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs [overflow-wrap:anywhere]">
             <div className="flex items-start gap-3 p-5">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-bold text-primary">
                     {initial}
                 </div>
                 <div className="min-w-0 flex-1">
-                    <h4 className="truncate text-sm font-semibold text-foreground">
+                    <h4 className="text-sm font-semibold text-foreground">
                         {competitor.name || "Sem nome"}
                     </h4>
                     {competitor.website && (
@@ -787,11 +800,18 @@ function CompetitorCard({
                             className="space-y-2 rounded-lg border border-border/50 bg-card p-3"
                         >
                             <div className="flex items-start justify-between gap-2">
-                                <span className="text-xs font-semibold text-foreground">
+                                <span className="min-w-0 text-xs font-semibold text-foreground">
                                     {prod.name || "Sem nome"}
                                 </span>
-                                <span className="shrink-0 text-xs font-bold text-foreground">
+                                <span className="shrink-0 text-right text-xs font-bold text-foreground">
                                     {formatPrice(prod.price, prod.currencyCode)}
+                                    {billingSuffix(prod.billingFrequency) && (
+                                        <span className="block text-[10px] font-normal text-muted-foreground">
+                                            {billingSuffix(
+                                                prod.billingFrequency,
+                                            )}
+                                        </span>
+                                    )}
                                 </span>
                             </div>
                             {prod.description && (
@@ -805,7 +825,7 @@ function CompetitorCard({
                                         <Badge
                                             key={fIdx}
                                             variant="outline"
-                                            className="text-[10px] font-normal"
+                                            className="max-w-full shrink whitespace-normal text-left text-[10px] font-normal"
                                         >
                                             {feature}
                                         </Badge>

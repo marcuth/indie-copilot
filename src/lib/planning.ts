@@ -159,6 +159,7 @@ export const PLANNING_CATEGORIES: PlanningCategory[] = [
 // não indicam que o usuário realmente planejou algo.
 const DEFAULT_VALUE_KEYS = new Set([
     "currencyCode",
+    "billingFrequency",
     "ageRange",
     "gender",
     "availability",

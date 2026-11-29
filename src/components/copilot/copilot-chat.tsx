@@ -15,6 +15,7 @@ import {
     LuHistory,
     LuMaximize2,
     LuMinimize2,
+    LuGlobe,
 } from "react-icons/lu"
 import {
     DropdownMenu,
@@ -30,8 +31,11 @@ import {
 } from "@/components/ui/input-group"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import { useAiSettings } from "@/contexts/ai-settings-context"
 import { useCopilotChat } from "@/hooks/use-copilot-chat"
+import { getFirecrawlConfig } from "@/lib/ai/firecrawl"
 import { Button } from "@/components/ui/button"
+import { useNavigate } from "react-router-dom"
 import type { Project } from "@/types"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
@@ -73,12 +77,32 @@ export function CopilotChat({ project, open, onOpenChange }: CopilotChatProps) {
         isStreaming,
         streamingContent,
         error,
+        activity,
         sendMessage,
         switchSession,
         newSession,
     } = useCopilotChat(project)
     const [input, setInput] = useState("")
     const [expanded, setExpanded] = useState(false)
+    const { settings, updateSettings } = useAiSettings()
+    const navigate = useNavigate()
+
+    const webConfigured = getFirecrawlConfig(settings) !== null
+    const webEnabled = webConfigured && settings.webSearchEnabled !== false
+    const webLabel = !webConfigured
+        ? "Configurar busca na web"
+        : webEnabled
+          ? "Desligar busca na web"
+          : "Ligar busca na web"
+
+    const handleWebToggle = (): void => {
+        if (webConfigured) {
+            updateSettings({ webSearchEnabled: !webEnabled })
+            return
+        }
+        onOpenChange(false)
+        navigate("/settings?tab=web")
+    }
 
     const canSend = input.trim().length > 0 && !isStreaming
 
@@ -283,14 +307,15 @@ export function CopilotChat({ project, open, onOpenChange }: CopilotChatProps) {
                                     </MessageScrollerItem>
                                 )}
 
-                                {isStreaming && !streamingContent && (
-                                    <div className="flex items-center gap-2 text-muted-foreground">
-                                        <LuLoader className="h-3.5 w-3.5 animate-spin" />
-                                        <span className="text-xs">
-                                            Pensando...
-                                        </span>
-                                    </div>
-                                )}
+                                {isStreaming &&
+                                    (activity || !streamingContent) && (
+                                        <div className="flex items-center gap-2 text-muted-foreground">
+                                            <LuLoader className="h-3.5 w-3.5 shrink-0 animate-spin" />
+                                            <span className="min-w-0 truncate text-xs">
+                                                {activity ?? "Pensando..."}
+                                            </span>
+                                        </div>
+                                    )}
 
                                 {error && (
                                     <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
@@ -322,6 +347,25 @@ export function CopilotChat({ project, open, onOpenChange }: CopilotChatProps) {
                         disabled={isStreaming}
                     />
                     <InputGroupAddon align="block-end">
+                        <InputGroupButton
+                            type="button"
+                            size="xs"
+                            variant="ghost"
+                            className={cn(
+                                "gap-1.5 rounded-full",
+                                webEnabled
+                                    ? "bg-primary/15 text-foreground"
+                                    : "text-muted-foreground",
+                            )}
+                            onClick={handleWebToggle}
+                            disabled={isStreaming}
+                            aria-pressed={webEnabled}
+                            aria-label={webLabel}
+                            title={webLabel}
+                        >
+                            <LuGlobe />
+                            Web {webEnabled ? "ligada" : "desligada"}
+                        </InputGroupButton>
                         <InputGroupButton
                             type="submit"
                             size="icon-sm"
