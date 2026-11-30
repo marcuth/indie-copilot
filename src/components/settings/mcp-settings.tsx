@@ -150,8 +150,6 @@ export function McpSettings(): ReactElement {
                         onChange={(event) => setPath(event.target.value)}
                         placeholder={EXAMPLE_PATH}
                         spellCheck={false}
-                        // no tema escuro, --input é igual à cor do card
-                        className="border-border bg-background dark:bg-background"
                     />
                 </div>
                 <Snippet title="Claude Code (no terminal)" text={command} />

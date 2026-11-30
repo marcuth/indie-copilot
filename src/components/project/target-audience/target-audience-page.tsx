@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select"
 import type { TargetAudienceFormValues } from "@/schemas/planning"
 import { SectionPage } from "@/components/project/section-page"
+import { ageRangeLabel, genderLabel } from "@/lib/labels"
 import { TagInput } from "@/components/ui/tag-input"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
@@ -343,18 +344,10 @@ function TargetAudienceContent({
 
                 <div className="mt-4 pt-4 border-t border-border/40 flex flex-wrap gap-2">
                     <Badge variant="outline" className="text-xs">
-                        Idade:{" "}
-                        {formData.ageRange === "all"
-                            ? "Todas as idades"
-                            : `${formData.ageRange} anos`}
+                        Idade: {ageRangeLabel(formData.ageRange)}
                     </Badge>
                     <Badge variant="outline" className="text-xs">
-                        Gênero:{" "}
-                        {formData.gender === "all"
-                            ? "Todos"
-                            : formData.gender === "male"
-                              ? "Masculino"
-                              : "Feminino"}
+                        Gênero: {genderLabel(formData.gender)}
                     </Badge>
                     {formData.incomeRange && (
                         <Badge

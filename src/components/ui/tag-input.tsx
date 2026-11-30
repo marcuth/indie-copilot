@@ -70,14 +70,16 @@ export function TagInput({
                         <Badge
                             key={tag}
                             variant="secondary"
-                            className="flex items-center gap-1.5 py-1 px-2.5 text-xs font-normal"
+                            className="flex max-w-full shrink items-center gap-1.5 whitespace-normal py-1 px-2.5 text-left text-xs font-normal"
                         >
-                            <span>{tag}</span>
+                            <span className="min-w-0 [overflow-wrap:anywhere]">
+                                {tag}
+                            </span>
                             {!disabled && (
                                 <button
                                     type="button"
                                     onClick={() => handleRemove(tag)}
-                                    className="hover:text-destructive transition-colors focus:outline-none"
+                                    className="shrink-0 hover:text-destructive transition-colors focus:outline-none"
                                     aria-label={`Remover ${tag}`}
                                 >
                                     <LuX className="h-3 w-3" />

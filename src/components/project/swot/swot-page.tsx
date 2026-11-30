@@ -8,7 +8,6 @@ import {
 import { SectionPage } from "@/components/project/section-page"
 import type { SwotFormValues } from "@/schemas/planning"
 import { TagInput } from "@/components/ui/tag-input"
-import { Badge } from "@/components/ui/badge"
 import { Label } from "@/components/ui/label"
 import { useState, useEffect } from "react"
 
@@ -25,6 +24,7 @@ export function SwotAnalysisPage() {
             title="Matriz SWOT"
             description="Mapeie Forças (S), Fraquezas (W), Oportunidades (O) e Ameaças (T) estratégicas do projeto"
             fieldKey="swot"
+            wide
         >
             {({ value, onChange, editing }) => (
                 <SwotContent
@@ -87,7 +87,7 @@ function SwotContent({
 
     if (editing) {
         return (
-            <div className="grid gap-6 md:grid-cols-2 max-w-5xl">
+            <div className="grid gap-6 @2xl:grid-cols-2">
                 {/* Forças (Strengths) */}
                 <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-3">
                     <div>
@@ -195,9 +195,9 @@ function SwotContent({
     }
 
     return (
-        <div className="grid gap-6 md:grid-cols-2 max-w-5xl">
+        <div className="grid gap-6 @2xl:grid-cols-2">
             {/* Forças */}
-            <div className="rounded-xl border border-emerald-500/30 bg-card p-6 shadow-xs">
+            <div className="rounded-xl border border-emerald-500/30 bg-card p-6 shadow-xs min-w-0">
                 <div className="flex items-center gap-2 mb-3">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
                         <LuCheck className="h-4 w-4" />
@@ -207,17 +207,7 @@ function SwotContent({
                     </h3>
                 </div>
                 {formData.strengths.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
-                        {formData.strengths.map((s) => (
-                            <Badge
-                                key={s}
-                                variant="outline"
-                                className="border-emerald-500/30 bg-emerald-500/5 text-xs py-1 px-2.5"
-                            >
-                                {s}
-                            </Badge>
-                        ))}
-                    </div>
+                    <SwotList items={formData.strengths} dot="bg-emerald-500" />
                 ) : (
                     <p className="text-xs text-muted-foreground">
                         Nenhuma força mapeada
@@ -226,7 +216,7 @@ function SwotContent({
             </div>
 
             {/* Fraquezas */}
-            <div className="rounded-xl border border-red-500/30 bg-card p-6 shadow-xs">
+            <div className="rounded-xl border border-red-500/30 bg-card p-6 shadow-xs min-w-0">
                 <div className="flex items-center gap-2 mb-3">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-500/10 text-red-500">
                         <LuX className="h-4 w-4" />
@@ -236,17 +226,7 @@ function SwotContent({
                     </h3>
                 </div>
                 {formData.weaknesses.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
-                        {formData.weaknesses.map((w) => (
-                            <Badge
-                                key={w}
-                                variant="outline"
-                                className="border-red-500/30 bg-red-500/5 text-xs py-1 px-2.5"
-                            >
-                                {w}
-                            </Badge>
-                        ))}
-                    </div>
+                    <SwotList items={formData.weaknesses} dot="bg-red-500" />
                 ) : (
                     <p className="text-xs text-muted-foreground">
                         Nenhuma fraqueza mapeada
@@ -255,7 +235,7 @@ function SwotContent({
             </div>
 
             {/* Oportunidades */}
-            <div className="rounded-xl border border-blue-500/30 bg-card p-6 shadow-xs">
+            <div className="rounded-xl border border-blue-500/30 bg-card p-6 shadow-xs min-w-0">
                 <div className="flex items-center gap-2 mb-3">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
                         <LuTrendingUp className="h-4 w-4" />
@@ -265,17 +245,10 @@ function SwotContent({
                     </h3>
                 </div>
                 {formData.opportunities.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
-                        {formData.opportunities.map((o) => (
-                            <Badge
-                                key={o}
-                                variant="outline"
-                                className="border-blue-500/30 bg-blue-500/5 text-xs py-1 px-2.5"
-                            >
-                                {o}
-                            </Badge>
-                        ))}
-                    </div>
+                    <SwotList
+                        items={formData.opportunities}
+                        dot="bg-blue-500"
+                    />
                 ) : (
                     <p className="text-xs text-muted-foreground">
                         Nenhuma oportunidade mapeada
@@ -284,7 +257,7 @@ function SwotContent({
             </div>
 
             {/* Ameaças */}
-            <div className="rounded-xl border border-amber-500/30 bg-card p-6 shadow-xs">
+            <div className="rounded-xl border border-amber-500/30 bg-card p-6 shadow-xs min-w-0">
                 <div className="flex items-center gap-2 mb-3">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
                         <LuShieldAlert className="h-4 w-4" />
@@ -294,17 +267,7 @@ function SwotContent({
                     </h3>
                 </div>
                 {formData.threats.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
-                        {formData.threats.map((t) => (
-                            <Badge
-                                key={t}
-                                variant="outline"
-                                className="border-amber-500/30 bg-amber-500/5 text-xs py-1 px-2.5"
-                            >
-                                {t}
-                            </Badge>
-                        ))}
-                    </div>
+                    <SwotList items={formData.threats} dot="bg-amber-500" />
                 ) : (
                     <p className="text-xs text-muted-foreground">
                         Nenhuma ameaça mapeada
@@ -312,5 +275,22 @@ function SwotContent({
                 )}
             </div>
         </div>
+    )
+}
+
+function SwotList({ items, dot }: { items: string[]; dot: string }) {
+    return (
+        <ul className="space-y-2 text-sm text-foreground">
+            {items.map((item) => (
+                <li key={item} className="flex gap-2.5">
+                    <span
+                        className={`mt-[0.45em] size-1.5 shrink-0 rounded-full ${dot}`}
+                    />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                        {item}
+                    </span>
+                </li>
+            ))}
+        </ul>
     )
 }

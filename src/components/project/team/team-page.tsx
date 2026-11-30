@@ -11,37 +11,20 @@ import { LuUsers, LuPlus, LuTrash2 } from "react-icons/lu"
 import type { TeamFormValues } from "@/schemas/planning"
 import { TagInput } from "@/components/ui/tag-input"
 import { Textarea } from "@/components/ui/textarea"
+import { AVAILABILITY_LABELS } from "@/lib/labels"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useState, useEffect } from "react"
 
-const AVAILABILITY_LABELS: Record<string, { label: string; color: string }> = {
-    "full-time": {
-        label: "Tempo Integral (Full-time)",
-        color: "border-emerald-500/40 text-emerald-500 bg-emerald-500/10",
-    },
-    "part-time": {
-        label: "Meio Período (Part-time)",
-        color: "border-blue-500/40 text-blue-500 bg-blue-500/10",
-    },
-    limited: {
-        label: "Disponibilidade Limitada",
-        color: "border-amber-500/40 text-amber-500 bg-amber-500/10",
-    },
-    "weekends-only": {
-        label: "Finais de Semana",
-        color: "border-purple-500/40 text-purple-500 bg-purple-500/10",
-    },
-    advisory: {
-        label: "Mentor / Conselheiro",
-        color: "border-primary/40 text-primary bg-primary/10",
-    },
-    freelancer: {
-        label: "Freelancer / Sob Demanda",
-        color: "border-border text-muted-foreground bg-muted/40",
-    },
+const AVAILABILITY_COLORS: Record<string, string> = {
+    "full-time": "border-emerald-500/40 text-emerald-500 bg-emerald-500/10",
+    "part-time": "border-blue-500/40 text-blue-500 bg-blue-500/10",
+    limited: "border-amber-500/40 text-amber-500 bg-amber-500/10",
+    "weekends-only": "border-purple-500/40 text-purple-500 bg-purple-500/10",
+    advisory: "border-primary/40 text-primary bg-primary/10",
+    freelancer: "border-border text-muted-foreground bg-muted/40",
 }
 
 const defaultValues: TeamFormValues = {
@@ -313,9 +296,11 @@ function TeamContent({
     return (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 max-w-5xl">
             {formData.members.map((member, idx) => {
-                const avail = AVAILABILITY_LABELS[member.availability] || {
-                    label: member.availability,
-                    color: "border-border text-muted-foreground",
+                const avail = {
+                    label:
+                        AVAILABILITY_LABELS[member.availability] ??
+                        member.availability,
+                    color: AVAILABILITY_COLORS[member.availability] ?? "",
                 }
                 const initials = (member.name || "U")
                     .split(" ")

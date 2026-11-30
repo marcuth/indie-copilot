@@ -45,6 +45,11 @@ fn save_text_file(path: String, contents: String) -> Result<(), String> {
     files::write_text(std::path::Path::new(&path), &contents)
 }
 
+#[tauri::command]
+fn save_pdf_file(path: String, contents: Vec<u8>) -> Result<(), String> {
+    files::write_pdf(std::path::Path::new(&path), &contents)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -62,7 +67,8 @@ pub fn run() {
             db_execute,
             db_batch,
             db_data_version,
-            save_text_file
+            save_text_file,
+            save_pdf_file
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

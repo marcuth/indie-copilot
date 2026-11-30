@@ -12,6 +12,8 @@ import {
 import { buildCopilotSystemPrompt } from "../lib/ai/prompt-builder"
 import type { ChatMessage, ChatSession, Project } from "../types"
 import { createAiClient } from "../lib/ai/client-factory"
+import { getFirecrawlConfig } from "../lib/ai/firecrawl"
+import { streamReply } from "../lib/ai/chat-stream"
 
 const MAX_TITLE_LENGTH = 40
 
@@ -41,6 +43,7 @@ export function useCopilotChat(project: Project) {
     const [isStreaming, setIsStreaming] = useState(false)
     const [streamingContent, setStreamingContent] = useState("")
     const [error, setError] = useState<string | null>(null)
+    const [activity, setActivity] = useState<string | null>(null)
 
     const switchSession = useCallback((sessionId: string) => {
         setActiveSessionId(sessionId)
@@ -91,6 +94,10 @@ export function useCopilotChat(project: Project) {
             setStreamingContent("")
 
             let fullContent = ""
+            const web =
+                settings.webSearchEnabled === false
+                    ? null
+                    : getFirecrawlConfig(settings)
 
             const saveAssistantMessage = (): void => {
                 // Never persist empty replies: some providers reject them
@@ -111,14 +118,17 @@ export function useCopilotChat(project: Project) {
 
             try {
                 const client = createAiClient(provider)
-                const systemPrompt = buildCopilotSystemPrompt(project)
+                const systemPrompt = buildCopilotSystemPrompt(project, {
+                    webSearch: web !== null,
+                })
                 const history = getMessages(sessionId).filter(
                     (m) => m.role !== "system" && m.content.trim(),
                 )
 
-                const stream = await client.chat.completions.create({
+                await streamReply({
+                    client,
                     model,
-                    stream: true,
+                    web,
                     messages: [
                         { role: "system", content: systemPrompt },
                         ...history.map((m) => ({
@@ -126,13 +136,12 @@ export function useCopilotChat(project: Project) {
                             content: m.content,
                         })),
                     ],
+                    onActivity: setActivity,
+                    onContent: (content) => {
+                        fullContent = content
+                        setStreamingContent(content)
+                    },
                 })
-
-                for await (const chunk of stream) {
-                    const delta = chunk.choices[0]?.delta?.content ?? ""
-                    fullContent += delta
-                    setStreamingContent(fullContent)
-                }
 
                 if (!fullContent.trim()) {
                     setError("O modelo retornou uma resposta vazia.")
@@ -140,10 +149,15 @@ export function useCopilotChat(project: Project) {
             } catch (err) {
                 const message =
                     err instanceof Error ? err.message : "Erro desconhecido"
+                // modelos sem tool calling rejeitam o pedido inteiro
+                const hint =
+                    web && /tool|function/i.test(message)
+                        ? " Se o modelo não aceita ferramentas, desligue a busca na web no campo de mensagem."
+                        : ""
                 setError(
-                    fullContent
+                    (fullContent
                         ? `A resposta foi interrompida: ${message}`
-                        : message,
+                        : message) + hint,
                 )
             } finally {
                 // Keep whatever was received, even when the stream failed midway.
@@ -151,6 +165,7 @@ export function useCopilotChat(project: Project) {
                 setSessions(loadSessions(project.id))
                 setIsStreaming(false)
                 setStreamingContent("")
+                setActivity(null)
             }
         },
         [activeSessionId, project],
@@ -163,6 +178,7 @@ export function useCopilotChat(project: Project) {
         isStreaming,
         streamingContent,
         error,
+        activity,
         sendMessage,
         switchSession,
         newSession,

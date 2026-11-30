@@ -5,6 +5,12 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import {
+    DEFAULT_BILLING_FREQUENCY,
+    billingSuffix,
+    formatAmount,
+} from "@/lib/billing"
+import { BillingFrequencySelect } from "@/components/project/billing-frequency-select"
 import { LuCircleDollarSign, LuPlus, LuTrash2, LuCheck } from "react-icons/lu"
 import type { BusinessModelFormValues } from "@/schemas/planning"
 import { SectionPage } from "@/components/project/section-page"
@@ -26,6 +32,7 @@ export function BusinessModelPage() {
             title="Modelo de Negócio & Precificação"
             description="Defina seus produtos, serviços, planos de assinatura e escopo de MVP"
             fieldKey="businessModel"
+            wide
         >
             {({ value, onChange, editing }) => (
                 <BusinessModelContent
@@ -80,6 +87,7 @@ function BusinessModelContent({
                     description: "",
                     price: 0,
                     currencyCode: "BRL",
+                    billingFrequency: DEFAULT_BILLING_FREQUENCY,
                     features: [],
                     includedInMvp: true,
                     mvpDescription: "",
@@ -116,8 +124,8 @@ function BusinessModelContent({
 
     if (editing) {
         return (
-            <div className="space-y-6 max-w-4xl">
-                <div className="flex items-center justify-between">
+            <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <Label className="text-sm font-semibold flex items-center gap-1.5">
                             <LuCircleDollarSign className="h-4 w-4 text-emerald-500" />
@@ -152,8 +160,8 @@ function BusinessModelContent({
                                 className="rounded-xl border border-border/60 bg-card p-5 space-y-4 shadow-xs"
                             >
                                 <div className="flex items-start justify-between gap-3">
-                                    <div className="grid gap-3 sm:grid-cols-3 flex-1">
-                                        <div className="space-y-1 sm:col-span-1">
+                                    <div className="grid gap-3 @lg:grid-cols-2 @4xl:grid-cols-4 flex-1">
+                                        <div className="space-y-1">
                                             <Label className="text-xs font-semibold">
                                                 Nome do Plano/Produto
                                             </Label>
@@ -201,7 +209,7 @@ function BusinessModelContent({
                                                     })
                                                 }
                                             >
-                                                <SelectTrigger>
+                                                <SelectTrigger className="w-full">
                                                     <SelectValue placeholder="Moeda" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -217,6 +225,14 @@ function BusinessModelContent({
                                                 </SelectContent>
                                             </Select>
                                         </div>
+                                        <BillingFrequencySelect
+                                            value={prod.billingFrequency}
+                                            onChange={(billingFrequency) =>
+                                                updateProduct(idx, {
+                                                    billingFrequency,
+                                                })
+                                            }
+                                        />
                                     </div>
                                     <Button
                                         type="button"
@@ -258,7 +274,7 @@ function BusinessModelContent({
                                     />
                                 </div>
 
-                                <div className="flex items-center gap-3 pt-2 border-t border-border/40">
+                                <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-border/40">
                                     <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
                                         <Checkbox
                                             checked={prod.includedInMvp}
@@ -281,7 +297,7 @@ function BusinessModelContent({
                                                 })
                                             }
                                             placeholder="Detalhes específicos da entrega no MVP"
-                                            className="text-xs flex-1 h-8"
+                                            className="text-xs flex-1 basis-60 h-8"
                                         />
                                     )}
                                 </div>
@@ -313,15 +329,15 @@ function BusinessModelContent({
     }
 
     return (
-        <div className="space-y-6 max-w-5xl">
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="space-y-6">
+            <div className="grid gap-6 @xl:grid-cols-2 @4xl:grid-cols-3">
                 {formData.productsOrServices.map((prod, idx) => (
                     <div
                         key={idx}
-                        className={`rounded-xl border p-6 flex flex-col justify-between shadow-xs transition-all ${
+                        className={`min-w-0 rounded-xl border p-6 flex flex-col justify-between shadow-xs transition-all [overflow-wrap:anywhere] ${
                             prod.includedInMvp
                                 ? "border-primary/40 bg-card"
-                                : "border-border/60 bg-muted/20"
+                                : "border-border bg-card"
                         }`}
                     >
                         <div>
@@ -345,21 +361,18 @@ function BusinessModelContent({
                                 {prod.description || "Sem descrição"}
                             </p>
 
-                            <div className="mb-5 pb-4 border-b border-border/40">
+                            <div className="mb-5 pb-4 border-b border-border">
                                 <span className="text-2xl font-extrabold text-foreground">
-                                    {prod.currencyCode === "BRL"
-                                        ? "R$ "
-                                        : prod.currencyCode === "EUR"
-                                          ? "€ "
-                                          : "$ "}
-                                    {Number(prod.price).toLocaleString(
-                                        "pt-BR",
-                                        { minimumFractionDigits: 2 },
+                                    {formatAmount(
+                                        prod.price,
+                                        prod.currencyCode,
                                     )}
                                 </span>
-                                <span className="text-xs text-muted-foreground ml-1">
-                                    / acesso
-                                </span>
+                                {billingSuffix(prod.billingFrequency) && (
+                                    <span className="text-xs text-muted-foreground ml-1">
+                                        {billingSuffix(prod.billingFrequency)}
+                                    </span>
+                                )}
                             </div>
 
                             {prod.features && prod.features.length > 0 && (
@@ -374,7 +387,9 @@ function BusinessModelContent({
                                                 className="flex items-center gap-1.5"
                                             >
                                                 <LuCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                                                <span>{feat}</span>
+                                                <span className="min-w-0">
+                                                    {feat}
+                                                </span>
                                             </li>
                                         ))}
                                     </ul>

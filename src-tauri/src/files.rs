@@ -3,6 +3,21 @@ use std::path::Path;
 
 /// Grava `contents` no arquivo escolhido pelo usuário, criando ou substituindo-o.
 pub fn write_text(path: &Path, contents: &str) -> Result<(), String> {
+    write(path, contents.as_bytes())
+}
+
+/// Grava um PDF gerado pelo app, recusando outras extensões e conteúdos.
+pub fn write_pdf(path: &Path, contents: &[u8]) -> Result<(), String> {
+    let is_pdf_path = path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf"));
+    if !is_pdf_path || !contents.starts_with(b"%PDF-") {
+        return Err("O arquivo precisa ser um PDF.".into());
+    }
+    write(path, contents)
+}
+
+fn write(path: &Path, contents: &[u8]) -> Result<(), String> {
     if path.as_os_str().is_empty() {
         return Err("Caminho de arquivo vazio.".into());
     }
@@ -43,6 +58,28 @@ mod tests {
         assert_eq!(fs::read_to_string(&path).unwrap(), "{\"título\":\"Ação\"}");
 
         fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn writes_binary_pdf_content() {
+        let path = temp_path("plan.PDF");
+        let contents = b"%PDF-1.7\n\x00\xff";
+
+        write_pdf(&path, contents).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), contents);
+
+        fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn write_pdf_rejects_other_extensions_and_contents() {
+        let wrong_extension = temp_path("plan.exe");
+        assert!(write_pdf(&wrong_extension, b"%PDF-1.7").is_err());
+        assert!(!wrong_extension.exists());
+
+        let wrong_content = temp_path("fake.pdf");
+        assert!(write_pdf(&wrong_content, b"MZ").is_err());
+        assert!(!wrong_content.exists());
     }
 
     #[test]

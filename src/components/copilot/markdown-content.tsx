@@ -74,6 +74,28 @@ function CodeBlock({ children }: { children?: ReactNode }): ReactElement {
     )
 }
 
+function ExternalLink({
+    href,
+    children,
+}: {
+    href?: string
+    children?: ReactNode
+}): ReactElement {
+    return (
+        <a
+            href={href}
+            title={href}
+            onClick={(event) => {
+                event.preventDefault()
+                if (href) void openUrl(href)
+            }}
+            className="font-medium underline underline-offset-2 hover:opacity-80"
+        >
+            {children}
+        </a>
+    )
+}
+
 const components: Components = {
     h1: ({ children }) => (
         <h1 className="mt-4 mb-2 text-lg font-bold first:mt-0">{children}</h1>
@@ -132,16 +154,14 @@ const components: Components = {
         </blockquote>
     ),
     a: ({ href, children }) => (
-        <a
-            href={href}
-            onClick={(event) => {
-                event.preventDefault()
-                if (href) void openUrl(href)
-            }}
-            className="font-medium underline underline-offset-2 hover:opacity-80"
-        >
-            {children}
-        </a>
+        <ExternalLink href={href}>{children}</ExternalLink>
+    ),
+    // Imagens remotas carregariam sozinhas e poderiam levar dados do projeto
+    // para um endereço plantado em uma página lida na web: viram links.
+    img: ({ src, alt }) => (
+        <ExternalLink href={typeof src === "string" ? src : undefined}>
+            {alt || "imagem"}
+        </ExternalLink>
     ),
     hr: () => <hr className="my-3 border-current/20" />,
     strong: ({ children }) => (

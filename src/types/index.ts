@@ -1,3 +1,5 @@
+import type { BillingFrequency } from "../lib/billing"
+
 // ─── AI Provider & Settings ─────────────────────────────────────────────────
 
 export interface AiProvider {
@@ -16,6 +18,11 @@ export interface AppSettings {
     theme: "dark" | "light" | "system"
     activeModelId?: string
     activeProviderId?: string
+    /** Busca na web do Copilot (Firecrawl) */
+    firecrawlApiKey?: string
+    firecrawlBaseUrl?: string
+    /** undefined = ligada sempre que o Firecrawl estiver configurado */
+    webSearchEnabled?: boolean
     language: string
     createdAt: string
     updatedAt: string
@@ -112,6 +119,7 @@ export interface CompetitorProduct {
     description?: string
     price: number
     currencyCode: string
+    billingFrequency?: BillingFrequency
     features: string[]
 }
 
@@ -156,6 +164,7 @@ export interface ProductOrService {
     description?: string
     price: number
     currencyCode: string
+    billingFrequency?: BillingFrequency
     features: string[]
     includedInMvp: boolean
     mvpDescription?: string

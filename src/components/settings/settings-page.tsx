@@ -6,10 +6,13 @@ import {
     LuSun,
     LuMonitor,
     LuPlug,
+    LuGlobe,
 } from "react-icons/lu"
+import { useSearchParams } from "react-router-dom"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs"
 import { AiProvidersSettings } from "./ai-providers-settings"
+import { WebSearchSettings } from "./web-search-settings"
 import { useTheme } from "../../contexts/theme-context"
 import { BackupSettings } from "./backup-settings"
 import { McpSettings } from "./mcp-settings"
@@ -17,6 +20,8 @@ import { Separator } from "../ui/separator"
 
 export function SettingsPage() {
     const { theme, setTheme } = useTheme()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const tab = searchParams.get("tab") ?? "ai"
 
     return (
         <div className="flex h-full flex-col">
@@ -34,11 +39,20 @@ export function SettingsPage() {
 
             <div className="flex-1 overflow-y-auto px-8 py-6">
                 <div className="mx-auto max-w-2xl">
-                    <Tabs defaultValue="ai">
+                    <Tabs
+                        value={tab}
+                        onValueChange={(value) =>
+                            setSearchParams({ tab: value }, { replace: true })
+                        }
+                    >
                         <TabsList className="mb-6">
                             <TabsTrigger value="ai">
                                 <LuBot className="mr-2 h-4 w-4" />
                                 Provedores de IA
+                            </TabsTrigger>
+                            <TabsTrigger value="web">
+                                <LuGlobe className="mr-2 h-4 w-4" />
+                                Busca na web
                             </TabsTrigger>
                             <TabsTrigger value="general">
                                 <LuSettings className="mr-2 h-4 w-4" />
@@ -56,6 +70,10 @@ export function SettingsPage() {
 
                         <TabsContent value="ai">
                             <AiProvidersSettings />
+                        </TabsContent>
+
+                        <TabsContent value="web" className="space-y-6">
+                            <WebSearchSettings />
                         </TabsContent>
 
                         <TabsContent value="general" className="space-y-6">
@@ -109,7 +127,7 @@ export function SettingsPage() {
                             <div className="space-y-2">
                                 <h3 className="font-semibold text-sm">Sobre</h3>
                                 <div className="rounded-lg bg-muted p-4 font-mono text-xs space-y-1">
-                                    <p>Indie Copilot v0.1.0</p>
+                                    <p>Indie Copilot v0.2.0</p>
                                     <p className="text-muted-foreground">
                                         Tauri v2 + React 19 + TypeScript
                                     </p>
