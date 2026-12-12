@@ -1,7 +1,7 @@
 {
     "name": "@marcuth/indie-copilot",
     "private": true,
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "AI-powered desktop copilot for indie hackers. Plan, validate, and ship your product — locally, privately, with any LLM.",
     "type": "module",
     "license": "MIT",
