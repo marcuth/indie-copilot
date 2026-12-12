@@ -10,12 +10,12 @@ function ScrollArea({
     return (
         <ScrollAreaPrimitive.Root
             data-slot="scroll-area"
-            className={cn("relative", className)}
+            className={cn("relative flex flex-col overflow-hidden", className)}
             {...props}
         >
             <ScrollAreaPrimitive.Viewport
                 data-slot="scroll-area-viewport"
-                className="ring-ring/10 dark:ring-ring/20 dark:outline-ring/40 outline-ring/50 size-full rounded-[inherit] transition-[color,box-shadow] focus-visible:outline-1 focus-visible:ring-4"
+                className="ring-ring/10 dark:ring-ring/20 dark:outline-ring/40 outline-ring/50 min-h-0 w-full flex-auto rounded-[inherit] transition-[color,box-shadow] focus-visible:outline-1 focus-visible:ring-4 [&>div]:!block"
             >
                 {children}
             </ScrollAreaPrimitive.Viewport>

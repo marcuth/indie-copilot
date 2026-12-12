@@ -180,7 +180,7 @@ function InfrastructureContent({
     }
 
     return (
-        <div className="grid gap-6 md:grid-cols-3 max-w-5xl">
+        <div className="grid gap-6 md:grid-cols-3 max-w-5xl [overflow-wrap:anywhere]">
             {/* Hospedagem */}
             <InfraCategoryViewer
                 title="Hospedagem & Cloud"

@@ -224,7 +224,7 @@ function RoadmapContent({
     }
 
     return (
-        <div className="space-y-6 max-w-4xl">
+        <div className="space-y-6 max-w-4xl [overflow-wrap:anywhere]">
             <div className="relative pl-6 border-l-2 border-border/80 space-y-8">
                 {formData.milestones.map((ms, idx) => (
                     <div key={idx} className="relative group">

@@ -152,7 +152,7 @@ export function AppSidebar() {
                                                         )
                                                     }}
                                                 >
-                                                    <div className="flex items-center gap-2 truncate">
+                                                    <div className="flex min-w-0 items-center gap-2">
                                                         <Avatar className="h-5 w-5 rounded-md text-[10px]">
                                                             <AvatarImage
                                                                 src={
